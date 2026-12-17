@@ -1,0 +1,207 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>現在位置表示アプリ</title>
+
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 16px;
+      color: #102c49;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+    }
+
+    #map {
+      height: 500px;
+      max-height: 65vh;
+      width: 100%;
+    }
+
+    button {
+      font-size: 16px;
+      padding: 12px 20px;
+      background-color: #1976d2;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+
+    button:hover {
+      background-color: #1257a6;
+    }
+
+    #out {
+      white-space: pre-wrap;
+      background-color: #edf5ff;
+      padding: 15px;
+      border-radius: 8px;
+      line-height: 1.8;
+    }
+  </style>
+</head>
+
+<body>
+
+  <nav>
+    <a href="index.html">演習一覧に戻る</a>
+  </nav>
+
+  <h1>現在位置表示アプリ</h1>
+
+  <button onclick="showPosition()">
+    現在位置を取得
+  </button>
+
+  <p id="out" aria-live="polite">ボタンを押して現在位置を取得してください。</p>
+
+  <div id="maps-key-panel"></div>
+
+  <div id="map"></div>
+
+  <script>
+    let map;
+    let marker;
+    let circle;
+
+    // 地図を作成
+    function initMap() {
+
+      map = new google.maps.Map(
+        document.getElementById("map"), {
+          center: {
+            lat: 38.348484,
+            lng: 140.839695
+          },
+          zoom: 15,
+          mapId: "DEMO_MAP_ID"
+        }
+      );
+
+      // 現在位置を表す青い丸
+      const dot = document.createElement("div");
+
+      dot.style.width = "20px";
+      dot.style.height = "20px";
+      dot.style.backgroundColor = "#1A73E8";
+      dot.style.border = "4px solid white";
+      dot.style.borderRadius = "50%";
+      dot.style.boxShadow = "0 0 8px #555";
+
+      // マーカーの作成
+      marker = new google.maps.marker.AdvancedMarkerElement({
+        map: map,
+        content: dot,
+        title: "現在位置",
+        anchorLeft: "-50%",
+        anchorTop: "-50%"
+      });
+
+      // 測位精度を表す円の作成
+      circle = new google.maps.Circle({
+        map: map,
+        strokeColor: "#1A73E8",
+        strokeOpacity: 0.5,
+        strokeWeight: 2,
+        fillColor: "#1A73E8",
+        fillOpacity: 0.15
+      });
+    }
+
+    // 現在位置の取得
+    function showPosition() {
+
+      const out = document.getElementById("out");
+
+      if (!map || !marker) {
+        out.textContent = "地図の読み込みを待ってください。";
+        return;
+      }
+
+      if (!navigator.geolocation) {
+        out.textContent = "位置情報を取得できません。";
+        return;
+      }
+
+      out.textContent = "現在位置を取得中です...";
+
+      navigator.geolocation.getCurrentPosition(
+
+        function(p) {
+
+          // 緯度と経度を取得
+          const pos = {
+            lat: p.coords.latitude,
+            lng: p.coords.longitude
+          };
+
+          // 測位精度を取得
+          const accuracy = p.coords.accuracy;
+
+          // マーカーを現在位置に移動
+          marker.position = pos;
+
+          // 測位精度に応じて円を変更
+          circle.setCenter(pos);
+          circle.setRadius(accuracy);
+
+          // 地図の中心を現在位置に変更
+          map.panTo(pos);
+          map.setZoom(16);
+
+          // 取得した情報を表示
+          out.textContent =
+            "緯度：" + pos.lat.toFixed(6) + "\n" +
+            "経度：" + pos.lng.toFixed(6) + "\n" +
+            "測位精度：約" + accuracy.toFixed(1) + "m";
+
+        },
+
+        showError,
+
+        {
+          enableHighAccuracy: true,
+          timeout: 15000
+        }
+      );
+    }
+
+    // エラー処理
+    function showError(e) {
+
+      const out = document.getElementById("out");
+
+      switch (e.code) {
+
+        case 1:
+          out.textContent =
+            "位置情報の利用を許可してください。";
+          break;
+
+        case 2:
+          out.textContent =
+            "現在位置を取得できませんでした。";
+          break;
+
+        case 3:
+          out.textContent =
+            "位置情報の取得がタイムアウトしました。";
+          break;
+
+        default:
+          out.textContent =
+            "エラーが発生しました。";
+      }
+    }
+  </script>
+
+  <script src="./maps-loader.js"></script>
+
+</body>
+</html>

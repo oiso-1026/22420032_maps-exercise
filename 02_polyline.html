@@ -1,0 +1,164 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>仙台駅から宮城大学までの通学ルート</title>
+
+  <style>
+    body {
+      font-family: sans-serif;
+      margin: 16px;
+      color: #102c49;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+    }
+
+    #map {
+      height: 600px;
+      width: 100%;
+    }
+
+    button {
+      font: inherit;
+      padding: 8px 12px;
+      margin: 4px 4px 10px 0;
+    }
+
+    .start {
+      color: green;
+    }
+
+    .middle {
+      color: #0066ff;
+    }
+
+    .goal {
+      color: red;
+    }
+  </style>
+</head>
+
+<body>
+  <nav>
+    <a href="index.html">演習一覧に戻る</a>
+  </nav>
+
+  <h1>仙台駅から宮城大学までの通学ルート</h1>
+  <p>宮城交通バス（県庁市役所経由）</p>
+
+  <p>
+    <span class="start">● 出発地点</span>
+    <span class="middle">● 経由地点</span>
+    <span class="goal">● 到着地点</span>
+  </p>
+
+  <div id="maps-key-panel"></div>
+  <div id="map"></div>
+
+  <script>
+    let map;
+
+    function initMap() {
+
+      // 地図の作成
+      map = new google.maps.Map(
+        document.getElementById("map"), {
+          center: {lat: 38.305, lng: 140.860},
+          zoom: 12,
+          mapId: "DEMO_MAP_ID"
+        }
+      );
+
+      // 通学ルートの主要地点（概略座標）
+      const path = [
+        {lat: 38.2603, lng: 140.8800}, // 仙台駅前
+        {lat: 38.2682, lng: 140.8717}, // 県庁市役所前付近
+        {lat: 38.3050, lng: 140.8750}, // 双葉ヶ丘付近
+        {lat: 38.341575, lng: 140.83735}, // 泉アウトレット付近
+        {lat: 38.348484, lng: 140.839695} // 宮城大学付近
+      ];
+
+      // 地点の名前
+      const names = [
+        "仙台駅前",
+        "県庁市役所前",
+        "双葉ヶ丘",
+        "泉アウトレット",
+        "宮城大学"
+      ];
+
+      // 通学ルートを青色の線で描画
+      new google.maps.Polyline({
+        map: map,
+        path: path,
+        strokeColor: "#0066FF",
+        strokeOpacity: 0.8,
+        strokeWeight: 5
+      });
+
+      // 地図の表示範囲を設定
+      const bounds = new google.maps.LatLngBounds();
+
+      // 各地点にマーカーを配置
+      for (let i = 0; i < path.length; i++) {
+
+        let color = "#0066FF";
+
+        // 出発地点は緑色
+        if (i === 0) {
+          color = "#008000";
+        }
+
+        // 到着地点は赤色
+        if (i === path.length - 1) {
+          color = "#FF0000";
+        }
+
+        // マーカーのデザイン
+        const pin = document.createElement("div");
+
+        pin.style.width = "16px";
+        pin.style.height = "16px";
+        pin.style.backgroundColor = color;
+        pin.style.borderRadius = "50%";
+        pin.style.border = "3px solid white";
+        pin.style.boxShadow = "0 1px 5px #666";
+
+        // マーカーを地図上に表示
+        const marker =
+          new google.maps.marker.AdvancedMarkerElement({
+            map: map,
+            position: path[i],
+            title: names[i],
+            content: pin,
+            anchorLeft: "-50%",
+            anchorTop: "-50%"
+          });
+
+        // クリックすると地点名を表示
+        const info = new google.maps.InfoWindow({
+          content: names[i]
+        });
+
+        marker.addListener("click", function() {
+          info.open({
+            map: map,
+            anchor: marker
+          });
+        });
+
+        bounds.extend(path[i]);
+      }
+
+      // 経路全体が見えるように調整
+      map.fitBounds(bounds, 50);
+    }
+  </script>
+
+  <script src="./maps-loader.js"></script>
+
+</body>
+</html>
